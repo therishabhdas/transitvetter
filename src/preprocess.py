@@ -4,6 +4,7 @@ Run from the repo root:  python src/preprocess.py --per-class 100
 Safe to stop and rerun: finished stars are skipped.
 """
 import argparse
+import multiprocessing as mp
 import shutil
 from pathlib import Path
 
@@ -70,17 +71,19 @@ def process_star(kepid, rows):
     views = [make_views(time[ok], flux[ok], r.tce_period, r.tce_time0bk,
                         r.tce_duration / 24) for r in labelled.itertuples()]
     np.savez_compressed(
-        OUT / f"{kepid}.npz",
+        OUT / f"{kepid}.tmp.npz",
         global_view=np.stack([v[0] for v in views]),
         local_view=np.stack([v[1] for v in views]),
         label=labelled.av_training_set.to_numpy().astype(str),
         plnt_num=labelled.tce_plnt_num.to_numpy(),
     )
+    (OUT / f"{kepid}.tmp.npz").replace(OUT / f"{kepid}.npz")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--per-class", type=int, default=100)
+    parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -90,13 +93,19 @@ def main():
     for i, kepid in enumerate(stars, 1):
         if (OUT / f"{kepid}.npz").exists():
             continue
-        try:
-            process_star(kepid, df[df.kepid == kepid])
-            print(f"[{i}/{len(stars)}] KIC {kepid} done", flush=True)
-        except Exception as e:
-            print(f"[{i}/{len(stars)}] KIC {kepid} FAILED: {e}", flush=True)
-        finally:
-            shutil.rmtree(FITS, ignore_errors=True)  # save disk space
+        print(f"[{i}/{len(stars)}] KIC {kepid} downloading...", flush=True)
+        # a separate process, so a hung download can be killed
+        job = mp.Process(target=process_star, args=(kepid, df[df.kepid == kepid]))
+        job.start()
+        job.join(args.timeout)
+        if job.is_alive():
+            job.terminate()
+            job.join()
+            status = "TIMED OUT"
+        else:
+            status = "done" if job.exitcode == 0 else "FAILED"
+        print(f"[{i}/{len(stars)}] KIC {kepid} {status}", flush=True)
+        shutil.rmtree(FITS, ignore_errors=True)  # save disk space
 
 
 if __name__ == "__main__":
