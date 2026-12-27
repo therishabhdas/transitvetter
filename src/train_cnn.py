@@ -14,8 +14,8 @@ from baseline import load  # same star-level split as the baselines
 def conv_branch(channels, pool):
     layers, last = [], 1
     for c in channels:
-        layers += [nn.Conv1d(last, c, 5, padding=2), nn.ReLU(),
-                   nn.Conv1d(c, c, 5, padding=2), nn.ReLU(),
+        layers += [nn.Conv1d(last, c, 5, padding=2), nn.BatchNorm1d(c), nn.ReLU(),
+                   nn.Conv1d(c, c, 5, padding=2), nn.BatchNorm1d(c), nn.ReLU(),
                    nn.MaxPool1d(pool, stride=2)]
         last = c
     return nn.Sequential(*layers, nn.Flatten())
@@ -55,11 +55,11 @@ def main():
     (Xtr, ytr), (Xv, yv) = data["train"], data["val"]
     Xtr, Xv = (torch.tensor(a, dtype=torch.float32) for a in (Xtr, Xv))
     loader = DataLoader(TensorDataset(Xtr, torch.tensor(ytr, dtype=torch.float32)),
-                        batch_size=64, shuffle=True)
+                        batch_size=32, shuffle=True)
 
     model = TransitNet().to(device)
     model(Xtr[:2].to(device))  # sets the size of the first dense layer
-    opt = torch.optim.Adam(model.parameters(), lr=1e-4)
+    opt = torch.optim.Adam(model.parameters(), lr=3e-4)
     weight = torch.tensor((len(ytr) - ytr.sum()) / max(ytr.sum(), 1), device=device)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=weight.float())
 
@@ -89,7 +89,7 @@ def main():
             torch.save(model.state_dict(), "results/transitnet.pt")
         else:
             wait += 1
-            if wait == 8:
+            if wait == 15:
                 print("stopping early")
                 break
 
