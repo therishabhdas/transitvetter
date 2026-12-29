@@ -2,7 +2,7 @@
 
 A 1D convolutional neural network that vets transit signals in NASA Kepler data: is this repeating dip a planet candidate, or something imitating one?
 
-**Status:** work in progress. The data pipeline, baselines and CNN are written. No reportable results yet.
+**Status:** work in progress. The CNN beats both baselines in cross-validation on a subset of the data (see Results). Test stars have not been evaluated yet.
 
 ## The problem
 
@@ -34,7 +34,13 @@ python src/train_cnn.py
 
 ## Results
 
-To be added: logistic regression, random forest and CNN compared by PR-AUC and ROC-AUC on unseen stars.
+5-fold cross-validation, split by star, on 425 signals from 271 Kepler stars (131 planet candidates). Test stars are held out. This is a subset of DR24, so results on the full data may differ.
+
+| Model               | PR-AUC (mean ± std) | ROC-AUC (mean ± std) |
+| ------------------- | ------------------- | -------------------- |
+| Logistic regression | 0.81 ± 0.10         | 0.90 ± 0.04          |
+| Random forest       | 0.85 ± 0.06         | 0.91 ± 0.04          |
+| CNN                 | 0.92 ± 0.06         | 0.95 ± 0.04          |
 
 ## Planned
 
