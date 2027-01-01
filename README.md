@@ -54,6 +54,10 @@ In cross-validation, at a 0.5 threshold, the CNN found 111 of 131 planet candida
 
 Of the 19 accepted false positives with a KOI entry, 9 are flagged for stellar eclipses, 7 for centroid offset, 6 for contamination and 1 as not transit-like (flags can overlap).
 
+## Experiment: odd/even and secondary eclipse views
+
+I added these inputs to catch eclipsing binaries. A first single-seed run looked better, but across 3 more seeds (15 paired folds) the new model won only 6. Mean PR-AUC was 0.890, against 0.901 for the original, so the original model is kept.
+
 ## Limitations
 
 Labels mark planet _candidates_, not confirmed planets. The current training sample is a small subset of the data.
