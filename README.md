@@ -34,17 +34,16 @@ python src/train_cnn.py
 
 ## Results
 
-5-fold cross-validation, split by star, on 425 signals from 271 Kepler stars (131 planet candidates). Test stars are held out. This is a subset of DR24, so results on the full data may differ.
+Cross-validation split by star, on 425 signals from 271 Kepler stars (131 planet candidates). Test stars are held out. This is a subset of DR24.
 
-| Model               | PR-AUC (mean ± std) | ROC-AUC (mean ± std) |
-| ------------------- | ------------------- | -------------------- |
-| Logistic regression | 0.81 ± 0.10         | 0.90 ± 0.04          |
-| Random forest       | 0.85 ± 0.06         | 0.91 ± 0.04          |
-| CNN                 | 0.92 ± 0.06         | 0.95 ± 0.04          |
+| Model                                | PR-AUC | ROC-AUC      |
+| ------------------------------------ | ------ | ------------ |
+| Logistic regression (one 5-fold run) | 0.81   | 0.90         |
+| Random forest (one 5-fold run)       | 0.85   | 0.91         |
+| CNN (mean of 3 repeats)              | 0.90   | not recorded |
 
 ## Planned
 
-- Inputs for odd/even transit depth and secondary eclipses, to catch eclipsing binaries
 - Injection-recovery tests to find the smallest planets the model can detect
 - A small web demo
 
